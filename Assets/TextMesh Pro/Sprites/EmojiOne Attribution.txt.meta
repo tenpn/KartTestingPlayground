@@ -1,6 +1,11 @@
 fileFormatVersion: 2
+<<<<<<<< HEAD:Assets/TextMesh Pro/Sprites/EmojiOne Attribution.txt.meta
 guid: 381dcb09d5029d14897e55f98031fca5
 TextScriptImporter:
+========
+guid: c02cb4b0aca8e434fbc038a0b8e4f76a
+AssemblyDefinitionImporter:
+>>>>>>>> 48cd615 (moving testing utils to packages):Packages/com.tenpn.testingutils/Runtime/tenpn.testingutils.asmdef.meta
   externalObjects: {}
   userData: 
   assetBundleName: 

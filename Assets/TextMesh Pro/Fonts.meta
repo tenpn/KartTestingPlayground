@@ -1,5 +1,9 @@
 fileFormatVersion: 2
+<<<<<<<< HEAD:Assets/TextMesh Pro/Fonts.meta
 guid: 2e92683e21ea04a57a66c4b592fdc6ae
+========
+guid: 2263774440a9d2f46a18c375c747bb25
+>>>>>>>> 48cd615 (moving testing utils to packages):Packages/com.tenpn.testingutils/Runtime.meta
 folderAsset: yes
 DefaultImporter:
   externalObjects: {}
