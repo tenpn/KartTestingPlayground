@@ -16,47 +16,17 @@ public class PickupObjectTestFixture
         SceneManager.LoadScene("ActorTestPlayground");
     }
 
-    [UnitySetUp]
-    public IEnumerator SetUp()
-    {
-        yield return null;
-        var player = Object.FindFirstObjectByType<ArcadeKart>();
-        player.AddInputSource(m_input);
-    }
-    
-    [TearDown]
-    public void TearDown()
-    {
-        var player = Object.FindFirstObjectByType<ArcadeKart>();
-        if (player != null)
-        {
-            player.RemoveInputSource(m_input);
-        }
-    }
-
     [UnityTest]
     public IEnumerator OnTriggerEnter_Player_TimeIncreases()
     {
         var time = Object.FindFirstObjectByType<TimeManager>();
         var startTime = time.TimeRemaining;
 
-        yield return new WaitUntil(() => time.IsRaceStarted);
-        
-        yield return new WaitForSeconds(3);
+        var playerStub = GameObject.Find("StubPlayer").transform;
+        var checkpoint = Object.FindFirstObjectByType<PickupObject>();
+        playerStub.position = checkpoint.transform.position;
+        yield return new WaitForFixedUpdate();
 
         Assert.That(time.TimeRemaining, Is.GreaterThan(startTime));
     }
-    
-    class StubInput : IInput
-    {
-        public InputData GenerateInput()
-        {
-            return new InputData
-            {
-                Accelerate = true,
-            };
-        }
-    }
-
-    private readonly StubInput m_input = new StubInput();
 }
