@@ -13,6 +13,7 @@ using LogLevel = gdio.common.objects.LogLevel;
 using LogType = UnityEngine.LogType;
 using Object = UnityEngine.Object;
 using Quaternion = UnityEngine.Quaternion;
+using Vector3 = UnityEngine.Vector3;
 
 [TestFixture]
 public class LevelSmokeTests
@@ -103,6 +104,14 @@ public class LevelSmokeTests
     [UnityTest, Order(030)]
     public IEnumerator T030_RaceStarts()
     {
+        /* this takes over 700ms a frame on my machine:
+        var waitForRaceStart = 
+            m_client.WaitForObjectValue("//*[contains(.,type('TimeManager'))]/fn:component('TimeManager')", 
+                "IsRaceStarted", 
+                true);
+        yield return waitForRaceStart;
+        Assert.That(waitForRaceStart.Current, "time manager checked");
+        */
         var timeManager = Object.FindAnyObjectByType<TimeManager>();
         yield return new WaitUntil(() => timeManager.IsRaceStarted);
         
@@ -115,6 +124,8 @@ public class LevelSmokeTests
         var menuManager = Object.FindAnyObjectByType<InGameMenuManager>();
         Assert.That(menuManager, Is.Not.Null);
 
+        // fails with "could not resolve type"
+        // m_client.GetObjectFieldValue<bool>("//*[@name='InGameMenu']/@activeInHierarchy")
         Assert.IsFalse(menuManager.menuRoot.activeInHierarchy, "pause menu not shown at start");
 
         yield return m_client.ButtonPress(buttonId:"Pause Menu", numberOfFrames:1);
@@ -131,63 +142,60 @@ public class LevelSmokeTests
     //[UnityTest, Order(040)]
     public IEnumerator T040_DriveTrack()
     {
-        yield return m_client.ButtonPress(buttonId:"Accelerate", numberOfFrames:2000);
-        yield return m_client.Wait(2000/(float)Time.captureFramerate);
-        /*
-        const float assumedFramerate = 100;
+        // functional, but inconsistent:
         yield return m_client.ButtonPress(buttonId:"Accelerate", numberOfFrames:2000);
         Debug.Log("accelerate done!");
-        yield return m_client.Wait(2788/assumedFramerate);
+        yield return m_client.Wait(2.788f);
         yield return m_client.AxisPress("Horizontal", -1, 39);
         Debug.Log("left!");
-        yield return m_client.Wait(949/assumedFramerate);
+        yield return m_client.Wait(0.949f);
         yield return m_client.AxisPress("Horizontal", -1, numberOfFrames:28);
-        yield return m_client.Wait(468/assumedFramerate);
+        yield return m_client.Wait(0.468f);
         yield return m_client.AxisPress("Horizontal", -1, numberOfFrames:18);
-        yield return m_client.Wait(378/assumedFramerate);
+        yield return m_client.Wait(0.378f);
         yield return m_client.AxisPress("Horizontal", -1, numberOfFrames:44);
-        yield return m_client.Wait(747/assumedFramerate);
+        yield return m_client.Wait(0.747f);
         yield return m_client.AxisPress("Horizontal", -1, numberOfFrames:11);
-        yield return m_client.Wait(942/assumedFramerate);
+        yield return m_client.Wait(0.942f);
         yield return m_client.AxisPress("Horizontal", -1, numberOfFrames:19);
-        yield return m_client.Wait(397/assumedFramerate);
+        yield return m_client.Wait(0.397f);
         yield return m_client.AxisPress("Horizontal", -1, numberOfFrames:58);
-        yield return m_client.Wait(1015/assumedFramerate);
+        yield return m_client.Wait(1.015f);
         yield return m_client.AxisPress("Horizontal", -1, numberOfFrames:27);
-        yield return m_client.Wait(559/assumedFramerate);
+        yield return m_client.Wait(0.559f);
         yield return m_client.AxisPress("Horizontal", -1, numberOfFrames:18);
-        yield return m_client.Wait(838/assumedFramerate);
+        yield return m_client.Wait(0.838f);
         yield return m_client.AxisPress("Horizontal", -1, numberOfFrames:16);
-        yield return m_client.Wait(410/assumedFramerate);
+        yield return m_client.Wait(0.410f);
         yield return m_client.AxisPress("Horizontal", 1, numberOfFrames:21);
-        yield return m_client.Wait(439/assumedFramerate);
+        yield return m_client.Wait(0.439f);
         yield return m_client.AxisPress("Horizontal", -1, numberOfFrames:16);
-        yield return m_client.Wait(1576/assumedFramerate);
+        yield return m_client.Wait(1.576f);
         yield return m_client.AxisPress("Horizontal", -1, numberOfFrames:18);
-        yield return m_client.Wait(844/assumedFramerate);
+        yield return m_client.Wait(0.844f);
         yield return m_client.AxisPress("Horizontal", -1, numberOfFrames:33);
-        yield return m_client.Wait(634/assumedFramerate);
+        yield return m_client.Wait(0.634f);
         yield return m_client.AxisPress("Horizontal", -1, numberOfFrames:59);
-        yield return m_client.Wait(1126/assumedFramerate);
+        yield return m_client.Wait(1.126f);
         yield return m_client.AxisPress("Horizontal", 1, numberOfFrames:21);
-        yield return m_client.Wait(320/assumedFramerate);
+        yield return m_client.Wait(0.320f);
         yield return m_client.AxisPress("Horizontal", -1, numberOfFrames:21);
-        yield return m_client.Wait(730/assumedFramerate);
+        yield return m_client.Wait(0.730f);
         yield return m_client.AxisPress("Horizontal", -1, numberOfFrames:54);
-        yield return m_client.Wait(1167/assumedFramerate);
+        yield return m_client.Wait(1.167f);
         yield return m_client.AxisPress("Horizontal", -1, numberOfFrames:51);
-        yield return m_client.Wait(839/assumedFramerate);
+        yield return m_client.Wait(0.839f);
         yield return m_client.AxisPress("Horizontal", -1, numberOfFrames:28);
-        yield return m_client.Wait(700/assumedFramerate);
+        yield return m_client.Wait(0.700f);
         yield return m_client.AxisPress("Horizontal", 1, numberOfFrames:15);
-        yield return m_client.Wait(2462/assumedFramerate);
+        yield return m_client.Wait(2.462f);
         yield return m_client.AxisPress("Horizontal", -1, numberOfFrames:24);
-        yield return m_client.Wait(725/assumedFramerate);
+        yield return m_client.Wait(0.725f);
         yield return m_client.AxisPress("Horizontal", 1, numberOfFrames:12);
-        yield return m_client.Wait(348/assumedFramerate);
+        yield return m_client.Wait(0.348f);
         yield return m_client.AxisPress("Horizontal", -1, numberOfFrames:22);
-        yield return m_client.Wait(7120/assumedFramerate);
-        */
+        yield return m_client.Wait(7.120f);
+        //*/
 
         var timeManager = Object.FindAnyObjectByType<TimeManager>();
         Assert.IsTrue(timeManager.IsOver);
@@ -197,6 +205,12 @@ public class LevelSmokeTests
     [UnityTest, Order(050)]
     public IEnumerator T050_TeleportCheckpointsToEndRace()
     {
+        /* fails with "multiple search results in the hierarchy" warning, then a error about "could not resolved type with token"
+        var allCheckpointsGetter =m_client.GetObjectFieldValue<Vector3[]>(
+            "//*[contains(@name,'Checkpoint') and contains(.,fn:type('PickupObject'))]/@transform/@position");
+        yield return allCheckpointsGetter;
+        */
+        
         var allCheckpoints =
             Object.FindObjectsByType<PickupObject>(FindObjectsSortMode.None)
                 .Where(pickup => pickup.gameObject.name.Contains("Checkpoint"))
