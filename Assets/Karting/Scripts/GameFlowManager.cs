@@ -2,6 +2,7 @@ using System.Collections;
 using UnityEngine;
 using UnityEngine.Playables;
 using KartGame.KartSystems;
+using UnityEngine.Assertions;
 using UnityEngine.SceneManagement;
 
 public enum GameState{Play, Won, Lost}
@@ -147,19 +148,25 @@ public class GameFlowManager : MonoBehaviour
         }
     }
 
+    /// asserts if not in Play state. state will be Won or Lost afterwards.
     void EndGame(bool win)
     {
+        Assert.AreEqual(GameState.Play, gameState, "expected to end game while already playing");
+        
         // unlocks the cursor before leaving the scene, to be able to click buttons
         Cursor.lockState = CursorLockMode.None;
         Cursor.visible = true;
 
+        Assert.IsNotNull(m_TimeManager, "expected valid time manager");
         m_TimeManager.StopRace();
 
         // Remember that we need to load the appropriate end scene after a delay
         gameState = win ? GameState.Won : GameState.Lost;
+        Assert.IsNotNull(endGameFadeCanvasGroup, "expected valid canvas group");
         endGameFadeCanvasGroup.gameObject.SetActive(true);
         if (win)
         {
+            Assert.IsFalse(string.IsNullOrEmpty(winSceneName), "expected valid win scene");
             m_SceneToLoad = winSceneName;
             m_TimeLoadEndGameScene = Time.time + endSceneLoadDelay + delayBeforeFadeToBlack;
 
@@ -171,6 +178,7 @@ public class GameFlowManager : MonoBehaviour
             audioSource.PlayScheduled(AudioSettings.dspTime + delayBeforeWinMessage);
 
             // create a game message
+            Assert.IsFalse(winDisplayMessage.gameObject.activeSelf, "expected no existing message");
             winDisplayMessage.delayBeforeShowing = delayBeforeWinMessage;
             winDisplayMessage.gameObject.SetActive(true);
         }

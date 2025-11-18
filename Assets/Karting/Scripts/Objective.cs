@@ -78,7 +78,6 @@ public abstract class Objective : MonoBehaviour
     {
         // add this objective to the list contained in the objective manager
         ObjectiveManager.RegisterObjective(this);
-        ObjectiveManager.RegisterObjective(null);
 
         // register this objective in the ObjectiveHUDManger
         m_ObjectiveHUDManger = FindFirstObjectByType<ObjectiveHUDManger>();
