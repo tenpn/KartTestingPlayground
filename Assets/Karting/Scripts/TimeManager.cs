@@ -10,6 +10,8 @@ public class TimeManager : MonoBehaviour
     public float TimeRemaining { get; private set; }
     public bool IsOver { get; private set; }
 
+    public bool IsRaceStarted => raceStarted;
+
     private bool raceStarted;
 
     public static Action<float> OnAdjustTime;
