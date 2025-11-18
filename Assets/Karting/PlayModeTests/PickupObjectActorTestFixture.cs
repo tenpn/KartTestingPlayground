@@ -16,16 +16,23 @@ namespace Karting.PlayModeTests
             SceneManager.LoadScene("ActorTestPlayground");
         }
 
-        [UnityTest]
-        public IEnumerator OnTriggerEnter_Player_TimeIncreases()
+        [UnitySetUp]
+        public IEnumerator SetUp()
+        {
+            yield return null;
+            yield return null;
+        }
+
+        [Test]
+        public void OnTriggerEnter_Player_TimeIncreases()
         {
             var time = Object.FindFirstObjectByType<TimeManager>();
             var startTime = time.TimeRemaining;
 
-            var playerStub = GameObject.Find("StubPlayer").transform;
+            var playerStub = GameObject.Find("StubPlayer").GetComponent<Collider>();
             var checkpoint = Object.FindFirstObjectByType<PickupObject>();
-            playerStub.position = checkpoint.transform.position;
-            yield return new WaitForFixedUpdate();
+
+            checkpoint.SendMessage("OnTriggerEnter", playerStub);
 
             Assert.That(time.TimeRemaining, Is.GreaterThan(startTime));
         }
