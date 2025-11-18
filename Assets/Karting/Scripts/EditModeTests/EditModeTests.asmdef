@@ -5,5 +5,6 @@
     ],
     "includePlatforms": [
         "Editor"
-    ]
+    ],
+    "references":[ "GUID:a54b96d5ddd2c488aadb7e2cb0921b9b" ]
 }
