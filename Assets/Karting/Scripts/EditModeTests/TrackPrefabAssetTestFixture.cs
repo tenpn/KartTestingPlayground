@@ -1,4 +1,5 @@
 using System.IO;
+using System.Linq;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
@@ -8,17 +9,33 @@ namespace Karting.EditModeTests
     [TestFixture]
     public class TrackPrefabAssetTestFixture
     {
+        private GameObject[] m_trackPieces;
+        
+        [SetUp]
+        public void Setup()
+        {
+            m_trackPieces = Directory.GetFiles("Assets/Karting/ModularTrackKit/Prefabs", "*.prefab", SearchOption.TopDirectoryOnly)
+                .Select(path => AssetDatabase.LoadAssetAtPath<GameObject>(path))
+                .ToArray();
+        }
+        
         [Test]
         public void AllTrackPieces_Layer_IsTrackLayer()
         {
             var trackLayer = LayerMask.NameToLayer("Track");
-
-            var allPiecePaths = Directory.GetFiles("Assets/Karting/ModularTrackKit/Prefabs", "*.prefab",
-                SearchOption.TopDirectoryOnly);
-            foreach (var piecePath in allPiecePaths)
+            foreach (var trackPiece in m_trackPieces)
             {
-                var piece = AssetDatabase.LoadAssetAtPath<GameObject>(piecePath);
-                Assert.That(piece.layer, Is.EqualTo(trackLayer), piece.name);
+                Assert.That(trackPiece.layer, Is.EqualTo(trackLayer), trackPiece.name);
+            }
+        }
+        
+        [Test]
+        public void AllTrackPieces_IsStatic_True()
+        {
+            var trackLayer = LayerMask.NameToLayer("Track");
+            foreach (var trackPiece in m_trackPieces)
+            {
+                Assert.That(trackPiece.isStatic, trackPiece.name);
             }
         }
     }
