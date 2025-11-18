@@ -8,15 +8,22 @@ using UnityEngine;
 
 namespace Karting.EditModeTests
 {
-    /// a collection of paths to track scenes 
-    public class TrackSceneSource : IEnumerable<EditorBuildSettingsScene>
+    public struct PrettyScenePath
     {
-        public IEnumerator<EditorBuildSettingsScene> GetEnumerator()
+        public string Path;
+        public override string ToString() => System.IO.Path.GetFileNameWithoutExtension(Path);
+    }
+    
+     /// a collection of paths to track scenes 
+    public class TrackSceneSource : IEnumerable<PrettyScenePath>
+    {
+        public IEnumerator<PrettyScenePath> GetEnumerator()
         {
             return EditorBuildSettings.scenes
                 .Where(scene => scene.path.Contains("IntroMenu") == false
                                 && scene.path.Contains("WinScene") == false
                                 && scene.path.Contains("LoseScene") == false)
+                .Select(scene => new PrettyScenePath { Path = scene.path })
                 .GetEnumerator();
         }
 
@@ -31,9 +38,9 @@ namespace Karting.EditModeTests
     {
         private readonly string m_scenePath;
 
-        public ScenesAssetTestFixture(EditorBuildSettingsScene scene)
+        public ScenesAssetTestFixture(PrettyScenePath scene)
         {
-            m_scenePath = scene.path;
+            m_scenePath = scene.Path;
         }
 
         [OneTimeSetUp]
