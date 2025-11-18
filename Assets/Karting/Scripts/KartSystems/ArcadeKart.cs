@@ -484,7 +484,6 @@ namespace KartGame.KartSystems
                 // manual angular velocity coefficient
                 float angularVelocitySteering = 0.4f;
                 float angularVelocitySmoothSpeed = 20f;
-                float unusedVar = 3;
 
                 // turning is reversed if we're going in reverse and pressing reverse
                 if (!localVelDirectionIsFwd && !accelDirectionIsFwd) 
@@ -575,9 +574,6 @@ namespace KartGame.KartSystems
                 Vector3 lerpVector = (m_HasCollision && m_LastCollisionNormal.y > 0.0f) ? m_LastCollisionNormal : Vector3.up;
                 m_VerticalReference = Vector3.Slerp(m_VerticalReference, lerpVector, Mathf.Clamp01(AirborneReorientationCoefficient * Time.fixedDeltaTime));
             }
-
-            // just while I debug
-            return;
 
             validPosition = GroundPercent > 0.7f && !m_HasCollision && Vector3.Dot(m_VerticalReference, Vector3.up) > 0.9f;
 
